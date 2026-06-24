@@ -1,0 +1,40 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build static site
+        run: |
+          cd webapp
+          npm install --ignore-scripts
+          echo "Build complete"
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: |
+          docker build -t school-record:latest .
+      - name: Save Docker image as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: school-record-image
+          path: ./

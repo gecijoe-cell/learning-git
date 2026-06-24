@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: school-record-deployment
+  labels:
+    app: school-record
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: school-record
+  template:
+    metadata:
+      labels:
+        app: school-record
+    spec:
+      containers:
+        - name: school-record
+          image: school-record:latest
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 20
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: school-record-service
+spec:
+  selector:
+    app: school-record
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer
